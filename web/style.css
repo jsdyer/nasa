@@ -100,3 +100,23 @@ footer { border-top: 1px solid var(--line); padding-block: 1.5rem; }
   .kp .bar.predicted { fill: #4c6b3c; }
   .leaflet-tile { filter: brightness(.75) contrast(1.1) saturate(.6); }
 }
+
+h1::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: .25em;
+  vertical-align: -.15em;
+  background: url("./mark.svg") center / contain no-repeat;
+}
+:root { --paper:#f4f3fb; --surface:#fff; --ink:#252242; --muted:#514f6a; --line:#b8b4ce; --accent:#ffc785; }
+header { padding-block:.75rem; }
+main { padding-top:1rem; }
+.eyebrow { margin:0; }
+h1 { margin:.4rem 0 .6rem; font-size:clamp(1.8rem,4.5vw,3.3rem); }
+.briefing-topics { margin:.7rem 0; gap:.45rem 1.25rem; }
+@media (prefers-color-scheme:dark) {
+  :root { --paper:#141328; --surface:#23223c; --ink:#faf5ff; --muted:#d0cae3; --line:#777294; }
+}
+@media(max-width:30rem) { header { gap:.35rem .6rem; font-size:.88rem; } }
