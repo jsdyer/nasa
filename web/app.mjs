@@ -39,14 +39,33 @@ let config, capture, map, mapLayer;
 function renderEarth(e) {
   const el = $('#earth .body');
   if (!e) return unavailable(el, 'The EPIC image', capture.status.earth);
-  el.replaceChildren(h('figure', {},
-    h('a', { href: e.full }, h('img', { src: e.image, alt: 'Full-disc image of Earth from the DSCOVR spacecraft', loading: 'lazy' })),
-    h('figcaption', {},
-      h('div', { class: 'stats' },
-        h('div', {}, h('b', {}, `${e.lat.toFixed(1)}°, ${e.lon.toFixed(1)}°`), 'centre of view'),
-        h('div', {}, h('b', {}, String(e.frames)), 'frames that day')),
-      h('p', { class: 'meta' }, `Taken ${full(e.taken)}`),
-      h('p', {}, "NASA's EPIC camera on DSCOVR sits 1.5 million km away at the Sun–Earth L1 point and sees the whole sunlit face at once. This is the day's frame centred closest to Canada."))));
+  const views = e.views || [e];
+  const canada = views.findIndex(v => v.image === e.image);
+  const photo = h('a', {});
+  const info = h('p', { class: 'meta', 'aria-live': 'polite' });
+  const menu = h('select', { 'aria-label': 'Earth photo in your local time' },
+    views.map((v, i) => h('option', { value: i }, when(v.taken, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + (i === canada ? ' · Canada' : ''))));
+  function showView(i) {
+    const v = views[i];
+    menu.selectedIndex = i;
+    const centre = Math.abs(v.lat).toFixed(1) + '°' + (v.lat < 0 ? 'S' : 'N') + ', ' +
+      Math.abs(v.lon).toFixed(1) + '°' + (v.lon < 0 ? 'W' : 'E');
+    photo.href = v.full;
+    photo.replaceChildren(h('img', { src: v.image, alt: 'Sunlit Earth centred at ' + centre + '. Open full image.', loading: 'lazy' }));
+    info.textContent = full(v.taken) + ' · Centre ' + centre + (views.length > 1 ? ' · ' + (i + 1) + ' of ' + views.length : '');
+  }
+  menu.addEventListener('change', () => showView(menu.selectedIndex));
+  const step = n => showView((menu.selectedIndex + n + views.length) % views.length);
+  const controls = h('div', { class: 'capture-bar' },
+    h('button', { onclick: () => step(-1) }, 'Earlier'), menu,
+    h('button', { onclick: () => step(1) }, 'Later'),
+    h('button', { class: 'quiet', onclick: () => showView(canada) }, 'Show Canada'));
+  showView(e.featured ?? 0);
+  el.replaceChildren(h('figure', {}, photo, h('figcaption', {}, info,
+    views.length > 1 ? controls : h('p', {}, e.views ? 'Only one photo was available.' : 'This older briefing saved only the Canada view.'),
+    h('p', {}, h('a', { href: 'https://epic.gsfc.nasa.gov/' }, 'NASA’s EPIC camera'),
+      ' sees the sunlit side of Earth from about 1.5 million km away. Canada rotates into roughly the same position each day, so our old Canada view kept showing similar times.'),
+    views.length > 1 ? h('p', {}, 'Each day we move the opening time forward two hours and show the closest available photo. Times are local to you. Choose Show Canada for the view closest to central Canada.') : null)));
 }
 
 // --- 02 APOD + 07 week strip --------------------------------------------------------

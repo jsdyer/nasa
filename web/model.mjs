@@ -271,20 +271,26 @@ export function countBy(list, key) {
 const lonDistance = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 
 export function pickEpic(frames, targetLon) {
-  if (!Array.isArray(frames) || !frames.length) throw new TypeError('EPIC: no frames');
-  const best = frames.reduce((a, b) =>
-    lonDistance(b.centroid_coordinates.lon, targetLon) < lonDistance(a.centroid_coordinates.lon, targetLon) ? b : a);
-  const [day] = best.date.split(' ');
-  const [y, m, d] = day.split('-');
-  const base = `https://epic.gsfc.nasa.gov/archive/natural/${y}/${m}/${d}`;
-  return {
-    taken: isoOrNull(best.date.replace(' ', 'T') + 'Z'),
-    lat: best.centroid_coordinates.lat,
-    lon: best.centroid_coordinates.lon,
-    image: `${base}/jpg/${best.image}.jpg`,
-    full: `${base}/png/${best.image}.png`,
-    frames: frames.length,
-  };
+  if (!Array.isArray(frames)) throw new TypeError('EPIC: no frames');
+  const views = [];
+  for (const f of frames) {
+    const taken = isoOrNull(String(f?.date).replace(' ', 'T') + 'Z');
+    const { lat, lon } = f?.centroid_coordinates || {};
+    if (!taken || !Number.isFinite(lat) || !Number.isFinite(lon) || !/^[\w-]+$/.test(f.image || '')) continue;
+    const path = taken.slice(0, 10).replaceAll('-', '/');
+    const base = 'https://epic.gsfc.nasa.gov/archive/natural/' + path;
+    views.push({ taken, lat, lon, image: base + '/jpg/' + f.image + '.jpg', full: base + '/png/' + f.image + '.png' });
+  }
+  if (!views.length) throw new TypeError('EPIC: no frames');
+  views.sort((a, b) => a.taken.localeCompare(b.taken));
+  const canada = views.reduce((a, b) => lonDistance(b.lon, targetLon) < lonDistance(a.lon, targetLon) ? b : a);
+  // Keep the original Canada fields for older readers. Rotate by observation day,
+  // so refreshing a briefing with the same NASA data keeps the same opening image.
+  const day = Math.floor(Date.parse(views[0].taken) / 86400000);
+  const target = day * 86400000 + (day % 12) * 7200000;
+  const distance = v => Math.abs(Date.parse(v.taken) - target);
+  const featured = views.reduce((i, v, j) => distance(v) < distance(views[i]) ? j : i, 0);
+  return { ...canada, frames: views.length, views, featured };
 }
 
 // ------------------------------------------------------------------ Captures

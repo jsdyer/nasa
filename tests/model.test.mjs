@@ -120,3 +120,20 @@ test('APOD placeholders are detected and real pages are parsed instead', () => {
   const cap = { captured: '2026-11-23T15:00:00Z', status: { apod: 'ok', kp: 'ok', events: 'ok' }, apod: [placeholder], kp: [{}], events: [] };
   assert.match(M.validateCapture(cap, 3).join(), /placeholder/);
 });
+
+test('EPIC keeps real times in order, shifts the opening time and preserves the Canada shortcut', () => {
+  const first = Date.UTC(2026, 10, 20);
+  const picks = new Set();
+  for (let d = 0; d < 12; d++) {
+    const frames = Array.from({ length: 12 }, (_, i) => ({
+      date: new Date(first + d * 86400000 + i * 7200000 + 60000).toISOString().slice(0, 19).replace('T', ' '),
+      image: 'frame_' + i, centroid_coordinates: { lat: 0, lon: -100 + i }
+    }));
+    const result = M.pickEpic([null, ...frames.reverse()], -100);
+    assert.equal(result.frames, 12);
+    assert.equal(result.image, result.views[0].image);
+    assert.match(result.views[result.featured].taken, /:01:00/);
+    picks.add(result.featured);
+  }
+  assert.equal(picks.size, 12);
+});

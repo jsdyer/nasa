@@ -4,7 +4,7 @@ A daily NASA briefing for Canada, published at **https://coolcode.ca/nasa/**. Ea
 
 | # | Section | Source |
 |---|---------|--------|
-| 01 | Earth from a million miles: the day's full-disc frame centred nearest Canada | NASA EPIC (DSCOVR at Sun–Earth L1) |
+| 01 | Earth from a million miles: browse each available full-disc frame in local time, or jump to Canada. The opening time advances two hours per UTC observation day and uses the nearest real frame | NASA EPIC (DSCOVR at Sun–Earth L1) |
 | 02 | Astronomy Picture of the Day | NASA APOD |
 | 03 | Asteroids passing Earth this week: date vs. distance, Moon's orbit marked | NASA NeoWs (JPL close-approach data) |
 | 04 | Aurora outlook for Vancouver, Halifax and any place you add | NOAA SWPC planetary Kp forecast |
@@ -46,7 +46,7 @@ All defaults live in **`web/config.json`**:
 | `aurora` | Geomagnetic pole and the rule-of-thumb constants. | next deploy (push) |
 | `events.bbox`, `events.label`, `events.days` | Region and lookback for EONET events. For example, set `{"west": -170, "south": 15, "east": -50, "north": 84}` and `"label": "North America"`. | next capture |
 | `apod_days`, `asteroid_days` (max 7, a NeoWs limit), `space_weather_days` | Lookback and lookahead windows. | next capture |
-| `earth_target_longitude` | Which EPIC frame to feature (−100 is central Canada; −64 favours the Maritimes). | next capture |
+| `earth_target_longitude` | Which EPIC frame the Canada shortcut selects (−100 is central Canada; −64 favours the Maritimes). | next capture |
 | `keep_captures` | How many daily captures to keep. | next capture |
 | `min_sources` | How many of the six sources must succeed before a capture can be published. | next capture |
 
