@@ -1,7 +1,7 @@
 {
   "id": "nasa",
   "title": "NASA Overhead",
-  "description": "A daily NASA briefing for Canada: Earth from L1, this week's asteroid flybys, aurora odds for your places, solar activity and open natural events.",
+  "description": "Compare satellite images of Canada on two dates. Check the aurora outlook, see Earth from space and follow nearby asteroids in a daily briefing.",
   "category": "field-kit",
   "tags": [
     "nasa",
@@ -12,7 +12,10 @@
     "epic",
     "eonet",
     "wildfires",
-    "Canada"
+    "Canada",
+    "satellite imagery",
+    "MODIS",
+    "Terra"
   ],
   "icon": "moon-star",
   "url": "/nasa/",
@@ -20,8 +23,8 @@
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "snapshot",
-    "detail": "Daily captures of NASA's APOD, asteroid, space-weather, EPIC and EONET data plus NOAA's Kp forecast.",
+    "mode": "mixed",
+    "detail": "NASA GIBS supplies satellite images for your dates. The daily briefing saves NASA observations and NOAA’s aurora forecast.",
     "cadence": "Daily"
   }
 }

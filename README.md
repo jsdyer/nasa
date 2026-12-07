@@ -15,7 +15,7 @@ A daily NASA briefing for Canada, published at **https://coolcode.ca/nasa/**. Ea
 ## Reading the results
 
 <!-- coolcode:guide -->
-Each day's build saves a dated capture. Use the Capture menu to compare earlier days. The asteroid chart plots each close approach by date and by distance in lunar distances (LD, about 384,400 km) on a log scale. Anything below the dashed line passes inside the Moon's orbit. "Potentially hazardous" is NASA's orbital class, not a risk for this week. For the aurora, a city with a geomagnetic latitude of about 54° (Vancouver, Halifax) typically needs Kp 6 or higher to see a glow on the northern horizon. Add your own place as "Name, latitude, longitude", for example "Whitehorse, 60.72, -135.06".
+Pick a view in any province or territory and slide between two dates. Start with Vancouver Island and look for snow on the mainland. NASA’s Terra images can include cloud, darkness and gaps. Change either date to try another pass. These images load separately from the daily captures in the Briefing date menu. The asteroid chart plots each close approach by date and by distance in lunar distances (LD, about 384,400 km) on a log scale. Anything below the dashed line passes inside the Moon's orbit. "Potentially hazardous" is NASA's orbital class, not a risk for this week. For the aurora, a city with a geomagnetic latitude of about 54° (Vancouver, Halifax) typically needs Kp 6 or higher to see a glow on the northern horizon. Add your own place as "Name, latitude, longitude", for example "Whitehorse, 60.72, -135.06".
 APOD uses NASA’s APOD Basic feed: each entry links to its dated article, with an image, video, or article-only fallback. A successful daily capture can contain a source error; its public source results show which feeds were unavailable.
 <!-- /coolcode:guide -->
 
@@ -29,7 +29,7 @@ GitHub Actions (daily 13:17 UTC, on push to main, or run by hand)
   └─ scripts/build.py      web/ (+ web/data/) → dist/ → GitHub Pages → coolcode.ca/nasa/
 ```
 
-- **The key never reaches the browser.** `refresh.mjs` runs only in Actions, and the published site holds only the fetched JSON. Visitors send no NASA requests.
+- **The key never reaches the browser.** `refresh.mjs` runs only in Actions, and the published site holds only the fetched JSON. The Canadian comparison requests images from NASA GIBS with the selected bounding box and dates.
 - **Each source is fetched independently.** If one fails, its section says so and names the error. If fewer than `min_sources` succeed, or the data fails validation, the job fails and the previous deployment stays live.
 - **APOD migration:** pictures use NASA's [APOD Basic API](https://science.nasa.gov/wp-json/wp/v2/apod-basic), replacing the legacy endpoint being retired on 1 December 2026. Its `url`/`permalink` is the article; `hdurl` is an optional image. Direct video and iframe URLs are extracted from `basic_html` without inserting that HTML into the app. Entries without usable media keep their article link. Dates are checked against the requested seven-day window. APOD needs no key; the repository key is still used by the other NASA APIs.
 - **DONKI migration and partial failures:** DONKI feeds use the canonical keyless `https://ccmc.gsfc.nasa.gov/DONKI-API/get/{type}` service, then the api.nasa.gov mirror if needed. NASA [migrated the API on 30 September 2026](https://ccmc.gsfc.nasa.gov/news/major-updates/); the retired `kauai` hostname is no longer used for collection. Failed feeds remain visible in the capture and public index, including individual Sun feeds. A publishable capture can still have a failed source; the admin reports this separately from workflow success.
@@ -37,6 +37,8 @@ GitHub Actions (daily 13:17 UTC, on push to main, or run by hand)
 - The page is plain HTML, CSS and ES modules. Leaflet 1.9.4 is vendored under `web/vendor/leaflet/`, so no CDN is used. Map tiles come from OpenStreetMap, and images load directly from NASA.
 
 ## Expand or customize
+
+For the Canada comparison, append an entry in `web/canada.mjs` with a stable short ID, place label, latitude, longitude, width in degrees and a landmark hint. Check both default dates against [NASA Worldview](https://worldview.earthdata.nasa.gov/). Change `seasons` there to choose another opening pair. Run the tests and build below, then push to main to deploy. No collector changes or keys are needed. Each image is a daily MODIS Terra true-colour mosaic in latitude/longitude coordinates, scaled approximately at the centre latitude. It may combine passes. The divider compares visible features and cannot measure a trend.
 
 All defaults live in **`web/config.json`**:
 

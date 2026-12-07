@@ -46,6 +46,34 @@ def main():
                 page.goto(f"http://127.0.0.1:{server.server_port}/nasa/")
                 page.wait_for_selector("#ast-chart svg")
 
+                # Failure leaves NASA map links usable. Mock imagery for the interaction checks.
+                page.locator("#scene-status", has_text="Image unavailable here").wait_for()
+                assert page.locator("#scene-status a").count() == 2
+                page.route("https://gibs.earthdata.nasa.gov/**", lambda route: route.fulfill(
+                    headers={"Access-Control-Allow-Origin":"*"}, content_type="image/svg+xml", body='<svg xmlns="http://www.w3.org/2000/svg" width="96" height="72"><rect width="96" height="72" fill="red"/></svg>'))
+                page.select_option("#region", "nu")
+                page.fill("#first", "2024-02-29")
+                page.click("#date-controls button:first-of-type")
+                page.click("#left-only")
+                assert page.input_value("#divider") == "100"
+                page.focus("#divider")
+                page.keyboard.press("ArrowLeft")
+                assert page.input_value("#divider") == "99"
+                target = page.locator("#share-view").get_attribute("href")
+                assert "region=nu" in target and "first=2024-02-29" in target and "capture=" not in target
+                page.goto(target)
+                page.reload()
+                page.wait_for_selector("#ast-chart svg")
+                assert page.input_value("#region") == "nu"
+                assert "2024-02-29" in page.locator("#photos img").first.get_attribute("src")
+                page.click("#seasons")
+                assert page.input_value("#first") == "2025-02-14"
+                page.select_option("#region", "bc")
+                page.wait_for_function("document.querySelectorAll('#photos img').length===2 && [...document.querySelectorAll('#photos img')].every(i=>i.naturalWidth)")
+                page.set_viewport_size({"width":320,"height":680})
+                assert page.evaluate("document.querySelector('#canada').scrollWidth <= document.querySelector('#canada').clientWidth")
+                page.set_viewport_size({"width":1280,"height":1000})
+
                 # Capture selector lists both captures, newest first, and shows the fetch time.
                 assert page.locator("#capture option").count() == 2
                 assert page.locator("#capture").input_value() == "2026-11-23"

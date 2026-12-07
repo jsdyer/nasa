@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>Canadian Night Sky and NASA Space Weather · CoolCode</title>
+  <title>Canada from Space, Aurora and NASA Sky Briefing · CoolCode</title>
   <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
   <link rel="icon" type="image/svg+xml" href="./mark.svg"><link rel="stylesheet" href="./style.css">
   <script src="./vendor/leaflet/leaflet.js" defer></script>
   <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./compare.mjs"></script>
   {{VISIT_COUNTER}}
 <link rel="canonical" href="https://coolcode.ca/nasa/">
 </head>
@@ -18,13 +19,56 @@
   <main id="main">
     <p class="eyebrow">Sky &amp; photography · NASA open data</p>
     <h1>{{TITLE}}</h1>
-    <p class="intro">Explore a dated NASA and NOAA briefing. Pick a topic to check the aurora outlook for a place, inspect asteroid flybys or open the astronomy picture.</p>
+    <p class="intro">Compare satellite views from every province and territory, or jump to the daily NASA and NOAA briefing.</p>
     <nav class="briefing-topics" aria-label="Briefing topics">
+      <a href="#briefing">Daily briefing</a>
       <a href="#aurora">Check the aurora outlook</a>
       <a href="#asteroids">Inspect asteroid flybys</a>
       <a href="#apod">Open the astronomy picture</a>
     </nav>
 
+    <section id="canada" aria-labelledby="canada-title">
+      <form id="scene-form" class="scene-grid">
+        <div>
+          <p class="eyebrow">Canada from orbit · NASA Terra</p>
+          <h2 id="canada-title">What changed between two dates?</h2>
+          <p>Slide across the same stretch of Canada on two days. Look for snow, ice, green fields and moving clouds.</p>
+          <div id="picker" hidden>
+            <label>Choose a view<select id="region"></select></label>
+            <p id="landmark"></p>
+          </div>
+        </div>
+        <div id="viewer" hidden>
+          <strong id="view-heading"></strong>
+          <div id="photos"></div>
+          <label for="divider">Drag the divider or use the arrow keys</label>
+          <input id="divider" type="range" value="50" min="0" max="100">
+          <div class="scene-actions">
+            <button type="button" class="quiet" id="left-only">Full left image</button>
+            <button type="button" class="quiet" id="right-only">Full right image</button>
+          </div>
+          <p id="scene-status" role="status"></p>
+          <a id="share-view">Link to this comparison</a>
+        </div>
+        <div id="date-controls" hidden>
+            <div class="date-pair">
+              <label>Left image<input type="date" id="first" required></label>
+              <label>Right image<input type="date" id="second" required></label>
+            </div>
+            <button>Compare dates</button>
+            <button type="button" class="quiet" id="seasons">Winter and summer</button>
+          <p class="small">Each image combines satellite passes for one UTC day. Clouds can look like snow. Black patches can mean darkness or missing coverage. Try another date if the view is obscured or too recent.</p>
+        </div>
+      </form>
+      <details><summary>What did Canada contribute to this satellite?</summary>
+        <p>Two instruments on NASA’s Terra studied different things. MODIS recorded the light used in these natural-colour images. Canada supplied MOPITT, which measured carbon monoxide in the atmosphere. You might see a smoke plume here, but you cannot read gas concentrations from its colour.</p>
+        <p><a href="https://www.asc-csa.gc.ca/eng/satellites/earth-observation/">Canadian Space Agency missions</a> · <a href="https://www.earthdata.nasa.gov/data/tools/gibs">NASA Global Imagery Browse Services</a></p>
+      </details>
+      <noscript><a href="https://worldview.earthdata.nasa.gov/">Browse imagery in NASA Worldview</a></noscript>
+    </section>
+
+    <h2 id="briefing">Daily sky briefing</h2>
+    <p>The briefing date controls the seven sections below. The Canada comparison above has its own dates.</p>
     <div class="capture-bar">
       <label for="capture">Briefing date</label>
       <select id="capture" disabled><option>Loading…</option></select>
@@ -81,7 +125,7 @@
       <div class="strip"></div>
     </section>
 
-    <aside aria-label="Privacy and sources"><strong>What leaves your browser.</strong> The data was fetched ahead of time by this site's build, so your browser sends no NASA requests and no API key. Images load directly from NASA's servers and map tiles from OpenStreetMap, which see your IP address. Places you add stay on this device under <code>coolcode:nasa:places</code>. Sources: NASA APOD, NeoWs, DONKI, EPIC (DSCOVR) and EONET; NOAA SWPC Kp. Map library: Leaflet (BSD-2-Clause).</aside>
+    <aside aria-label="Privacy and sources"><strong>What leaves your browser.</strong> The daily briefing uses saved data. The Canada comparison sends your selected map area and dates to NASA. No API key leaves this site’s build. Images load directly from NASA's servers and map tiles from OpenStreetMap, which see your IP address. Places you add stay on this device under <code>coolcode:nasa:places</code>. Sources: NASA APOD, NeoWs, DONKI, EPIC (DSCOVR) and EONET; NOAA SWPC Kp. Map library: Leaflet (BSD-2-Clause).</aside>
   </main>
   <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
 </body>
