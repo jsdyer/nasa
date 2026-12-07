@@ -102,6 +102,9 @@ function show(update) {
   if(update) history.replaceState(history.state,'',url);
   url.searchParams.delete('capture');
   el('share-view').href=url;
+  if(update && el('view-heading').getBoundingClientRect().top<0) {
+    el('view-heading').scrollIntoView({block:'start'});
+  }
 }
 el('region').onchange=()=>show(true);
 el('scene-form').onsubmit=e=>{e.preventDefault();show(true);};
